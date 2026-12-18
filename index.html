@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dora | Invytia Essential</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+:root{
+  --oro:#C6A04A; --champagne:#F3E8D2; --loto:#171719;
+  --oro-viejo:#96702F; --marfil:#FFFCF5; --oro-luz:#E8C875;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Cormorant Garamond',serif;font-size:19px;background:var(--marfil);color:var(--loto);overflow-x:hidden}
+.f-title{font-family:'Cinzel',serif}
+.f-script{font-family:'Pinyon Script',cursive}
+
+/* Oro con brillo animado */
+.gold{background:linear-gradient(110deg,var(--oro-viejo),var(--oro-luz),var(--oro),var(--champagne),var(--oro-viejo));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:-250% 0}}
+
+/* Revelado de secciones */
+.rv{opacity:0;transition:opacity 1.3s ease,transform 1.3s cubic-bezier(.2,.8,.2,1),filter 1.3s ease}
+.rv[data-r=up]{transform:translateY(55px)}
+.rv[data-r=left]{transform:translateX(-70px)}
+.rv[data-r=right]{transform:translateX(70px)}
+.rv[data-r=zoom]{transform:scale(.75)}
+.rv[data-r=blur]{filter:blur(14px);transform:scale(1.06)}
+.rv.in{opacity:1;transform:none;filter:none}
+
+/* Brillos */
+.spk{position:absolute;background:var(--oro-luz);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:tw var(--t,3s) ease-in-out var(--d,0s) infinite alternate;pointer-events:none;filter:drop-shadow(0 0 4px var(--oro-luz))}
+@keyframes tw{0%{transform:scale(.2) rotate(0);opacity:0}100%{transform:scale(1) rotate(90deg);opacity:.95}}
+.dust{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:var(--oro-luz);box-shadow:0 0 8px 2px var(--oro-luz);animation:rise var(--t,9s) linear var(--d,0s) infinite;pointer-events:none}
+@keyframes rise{0%{transform:translateY(0) translateX(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-95vh) translateX(var(--x,20px));opacity:0}}
+
+/* Divisor dorado */
+.line{height:1px;width:0;margin:18px auto;background:linear-gradient(90deg,transparent,var(--oro),transparent);transition:width 1.8s ease .3s}
+.in .line,.line.in{width:min(240px,60%)}
+
+/* Loto */
+.lotus{filter:drop-shadow(0 0 10px rgba(232,200,117,.55));overflow:visible}
+.petal{fill:var(--loto);stroke:var(--oro);stroke-width:1.6;transform-box:view-box;transform-origin:100px 150px;transform:rotate(0) scale(.7);transition:transform 2.2s cubic-bezier(.2,.9,.2,1)}
+.open .petal,.in .petal{transform:rotate(var(--r)) scale(1)}
+.vein{fill:none;stroke:var(--oro-viejo);stroke-width:.8;opacity:.8}
+.float{animation:flo 6s ease-in-out infinite}
+@keyframes flo{50%{transform:translateY(-10px)}}
+
+/* Overlay de apertura */
+#overlay{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#2a2620,var(--loto) 70%);transition:opacity 1.4s ease;overflow:hidden}
+#flash{position:fixed;inset:0;z-index:99;background:radial-gradient(circle,var(--oro-luz),transparent 70%);opacity:0;pointer-events:none}
+#flash.go{animation:fl 1.6s ease}
+@keyframes fl{30%{opacity:.85}100%{opacity:0}}
+.btn-open{margin-top:34px;padding:14px 40px;border:1px solid var(--oro);color:var(--oro-luz);background:transparent;font-family:'Cinzel',serif;letter-spacing:.3em;font-size:12px;border-radius:50px;cursor:pointer;position:relative;overflow:hidden;animation:pulse 2.4s infinite}
+.btn-open::after{content:"";position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(232,200,117,.5),transparent);animation:sweep 2.6s infinite}
+@keyframes sweep{to{left:160%}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(198,160,74,.5)}50%{box-shadow:0 0 0 14px rgba(198,160,74,0)}}
+
+#main{opacity:0;transition:opacity 1.6s ease}
+#main.show{opacity:1}
+#music{position:fixed;bottom:22px;right:22px;z-index:200;display:none;padding:11px 22px;background:var(--loto);color:var(--oro-luz);border:1px solid var(--oro);border-radius:50px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:.2em;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+
+/* Secciones */
+.sec{position:relative;overflow:hidden;padding:84px 24px;text-align:center}
+.dark{background:radial-gradient(circle at 50% 0,#26231d,var(--loto) 65%);color:var(--champagne)}
+.champ{background:linear-gradient(var(--champagne),var(--marfil))}
+.ivory{background:var(--marfil)}
+h2.t{font-family:'Cinzel',serif;font-weight:600;font-size:clamp(22px,5vw,32px);letter-spacing:.18em;margin:0}
+
+/* Hero */
+#hero{position:relative;height:100svh;min-height:600px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:70px;overflow:hidden;background:var(--loto)}
+#hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kb 22s ease-in-out infinite alternate}
+@keyframes kb{to{transform:scale(1.12)}}
+#hero .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(23,23,25,.95),rgba(23,23,25,.35) 55%,rgba(23,23,25,.25))}
+
+/* Cuenta atrás */
+.cd{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.cd div{width:78px;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--oro);border-radius:18px;background:rgba(198,160,74,.08);box-shadow:inset 0 0 20px rgba(198,160,74,.12),0 0 20px rgba(198,160,74,.15)}
+.cd b{font-family:'Cinzel',serif;font-size:32px;font-weight:700}
+.cd small{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.25em;color:var(--oro);margin-top:4px}
+.pop{animation:pop .5s ease}
+@keyframes pop{40%{transform:scale(1.25);color:var(--oro-luz)}}
+
+/* Calendario */
+.cal{max-width:340px;margin:30px auto 0;background:var(--marfil);border:1px solid var(--oro);border-radius:22px;padding:22px 16px;box-shadow:0 20px 50px rgba(150,112,47,.25)}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;font-size:17px}
+.cal-g span{padding:7px 0;border-radius:50%}
+.cal-h{font-family:'Cinzel',serif;font-size:11px;color:var(--oro-viejo);letter-spacing:.1em}
+.cal-d{position:relative;background:var(--loto);color:var(--oro-luz);font-weight:700;animation:glow 2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 7px rgba(198,160,74,.25),0 0 18px var(--oro-luz)}}
+.btn{display:inline-block;padding:14px 30px;border-radius:50px;font-family:'Cinzel',serif;font-size:11px;letter-spacing:.2em;text-decoration:none;cursor:pointer;transition:transform .3s,box-shadow .3s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 10px 25px rgba(198,160,74,.4)}
+.btn-g{background:linear-gradient(120deg,var(--oro-viejo),var(--oro-luz),var(--oro));color:var(--loto);border:0}
+.btn-o{border:1px solid var(--oro);color:var(--oro-viejo);background:transparent}
+
+/* Ubicación */
+.card{max-width:520px;margin:0 auto;border:1px solid rgba(198,160,74,.5);border-radius:28px;overflow:hidden;background:rgba(255,252,245,.04);box-shadow:0 0 40px rgba(198,160,74,.12)}
+.card iframe{width:100%;height:260px;border:0;filter:grayscale(.3) sepia(.2)}
+
+/* Itinerario */
+.tl{max-width:560px;margin:40px auto 0;position:relative;text-align:left}
+.tl::before{content:"";position:absolute;left:84px;top:0;bottom:0;width:1px;background:linear-gradient(var(--oro),var(--oro-viejo));transform-origin:top;transform:scaleY(0);transition:transform 2.5s ease}
+.tl.in::before{transform:scaleY(1)}
+.ti{display:flex;margin-bottom:30px;position:relative}
+.ti .h{width:58px;font-family:'Cinzel',serif;font-size:12px;font-weight:600;color:var(--oro-viejo);padding-top:6px;text-align:right}
+.ti .ic{position:absolute;left:66px;top:-4px;width:36px;height:36px;border-radius:50%;background:var(--loto);border:1px solid var(--oro);box-shadow:0 0 14px rgba(232,200,117,.6);display:flex;align-items:center;justify-content:center;animation:glow 3s ease-in-out infinite}
+.ic svg{width:18px;height:18px;stroke:var(--oro-luz);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ti .c{padding-left:56px;flex:1}
+.ti h4{margin:0;font-family:'Cinzel',serif;font-size:15px;letter-spacing:.06em}
+.ti p{margin:4px 0 0;font-size:17px;opacity:.8;font-style:italic}
+
+/* Formularios */
+.box{max-width:440px;margin:0 auto;padding:36px 28px;background:var(--marfil);border:1px solid var(--oro);border-radius:28px;box-shadow:0 20px 50px rgba(150,112,47,.2)}
+.in-f{width:100%;padding:14px 16px;margin-bottom:14px;border-radius:14px;border:1px solid rgba(150,112,47,.5);background:rgba(243,232,210,.4);font:inherit;color:var(--loto);outline:none;transition:box-shadow .3s}
+.in-f:focus{box-shadow:0 0 0 3px rgba(198,160,74,.4)}
+.dark .box{background:rgba(255,252,245,.04);border-color:rgba(198,160,74,.5);box-shadow:0 0 40px rgba(198,160,74,.15)}
+.dark .in-f{background:rgba(198,160,74,.08);color:var(--champagne);border-color:rgba(198,160,74,.45)}
+.dark .in-f::placeholder{color:rgba(243,232,210,.55)}
+.dark .in-f option{background:var(--loto);color:var(--champagne)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none;filter:none}}
+</style>
+</head>
+<body class="overflow-hidden">
+
+<audio id="song" loop><source src="assets/song.mp3" type="audio/mpeg"></audio>
+<div id="music" onclick="toggleMusic()"><span id="mt">PAUSAR</span></div>
+<div id="flash"></div>
+
+<!-- APERTURA -->
+<div id="overlay">
+  <div class="sparkles" style="position:absolute;inset:0"></div>
+  <div id="bloom" class="float" style="width:230px"><span data-lotus></span></div>
+  <p class="f-script gold" style="font-size:54px;margin:10px 0 0;padding:0 .1em">Dora</p>
+  <button class="btn-open" onclick="abrir()" id="btn-abrir">ABRIR INVITACIÓN</button>
+</div>
+
+<main id="main" class="hidden">
+
+  <!-- HERO -->
+  <section id="hero">
+    <img src="assets/hero.jpg" alt="Dora">
+    <div class="shade"></div>
+    <div class="sparkles dusty" style="position:absolute;inset:0"></div>
+    <div class="relative text-center px-4" style="z-index:2">
+      <div class="rv" data-r="zoom" style="width:110px;margin:0 auto"><span data-lotus></span></div>
+      <h1 class="f-script gold rv" data-r="blur" data-d=".4" style="font-size:clamp(90px,26vw,170px);margin:14px 0 0;line-height:1.05;padding:0 .1em">Dora</h1>
+      <div class="line"></div>
+      <p class="f-title rv" data-r="up" data-d="1" style="color:var(--oro-luz);letter-spacing:.3em;font-size:14px">8 · ENERO · 2027</p>
+    </div>
+  </section>
+
+  <!-- MENSAJE -->
+  <section class="sec champ">
+    <div class="sparkles" style="position:absolute;inset:0"></div>
+    <div class="relative" style="z-index:2;max-width:480px;margin:0 auto">
+      <h2 class="f-script gold rv" data-r="blur" style="font-size:clamp(44px,12vw,64px);margin:0;font-weight:400;padding:0 .1em">¡Mi no cumpleaños!</h2>
+      <p class="f-title rv" data-r="up" data-d=".2" style="color:var(--oro-viejo);letter-spacing:.2em;font-size:13px;margin-top:10px">EL INICIO DE UNA NUEVA VIDA</p>
+      <div class="line"></div>
+      <p class="rv" data-r="up" data-d=".3" style="line-height:1.9;font-style:italic;font-size:21px">Solo es un número y lo olvido<br>empiezo a vivir otra aventura<br>mis próximos años que viviré,</p>
+      <p class="f-script gold rv" data-r="zoom" data-d=".4" style="font-size:38px;margin:14px 0;padding:0 .1em">¡Gloria a Dios!</p>
+      <p class="rv" data-r="up" data-d=".5" style="line-height:1.9;font-size:21px"><b>Mi primer año de vida...</b><br><i>Los siguientes los iré contando.</i></p>
+      <div style="width:90px;margin:26px auto 10px" class="rv" data-r="zoom"><span data-lotus></span></div>
+      <p class="f-title rv" data-r="up" data-d=".2" style="letter-spacing:.25em;font-size:14px;font-weight:600">VEN A CELEBRAR CONMIGO</p>
+    </div>
+  </section>
+
+  <!-- CUENTA ATRÁS -->
+  <section class="sec dark">
+    <div class="sparkles" style="position:absolute;inset:0"></div>
+    <div class="relative" style="z-index:2">
+      <h2 class="t gold rv" data-r="blur">FALTAN</h2>
+      <div class="line"></div>
+      <div class="cd">
+        <div class="rv" data-r="zoom" data-d=".1"><b id="d">00</b><small>DÍAS</small></div>
+        <div class="rv" data-r="zoom" data-d=".25"><b id="h">00</b><small>HRS</small></div>
+        <div class="rv" data-r="zoom" data-d=".4"><b id="m">00</b><small>MIN</small></div>
+        <div class="rv" data-r="zoom" data-d=".55"><b id="s">00</b><small>SEG</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALENDARIO -->
+  <section class="sec champ">
+    <div class="sparkles" style="position:absolute;inset:0"></div>
+    <div class="relative" style="z-index:2">
+      <h2 class="t gold rv" data-r="blur">SÁBADO 8 DE ENERO</h2>
+      <p class="f-title rv" data-r="up" data-d=".2" style="letter-spacing:.3em;margin-top:8px;color:var(--oro-viejo)">2027</p>
+      <div class="cal rv" data-r="zoom" data-d=".3">
+        <p class="f-title" style="margin:0 0 14px;letter-spacing:.3em;font-size:15px">ENERO 2027</p>
+        <div class="cal-g" id="cal"></div>
+      </div>
+      <a id="addcal" target="_blank" class="btn btn-g rv" data-r="up" data-d=".4" style="margin-top:30px">AGREGAR A MI CALENDARIO</a>
+    </div>
+  </section>
+
+  <!-- UBICACIÓN -->
+  <section class="sec dark">
+    <div class="sparkles" style="position:absolute;inset:0"></div>
+    <div class="relative" style="z-index:2">
+      <h2 class="t gold rv" data-r="blur">CELEBRACIÓN</h2>
+      <div class="line"></div>
+      <div class="card rv" data-r="up" data-d=".2">
+        <iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa" src="https://maps.google.com/maps?q=Jard%C3%ADn%20Las%20Tertulias&output=embed"></iframe>
+        <div style="padding:30px 24px">
+          <p class="f-title" style="color:var(--oro-luz);font-size:22px;letter-spacing:.2em;margin:0">4:00 P.M.</p>
+          <h3 class="f-script gold" style="font-size:44px;margin:8px 0 18px;font-weight:400;padding:0 .1em">Jardín Las Tertulias</h3>
+          <a href="https://maps.app.goo.gl/qw4F826oqi8hNUM19" target="_blank" class="btn btn-g">ABRIR EN GOOGLE MAPS</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ITINERARIO -->
+  <section class="sec ivory">
+    <div class="sparkles" style="position:absolute;inset:0"></div>
+    <div class="relative" style="z-index:2">
+      <div style="width:70px;margin:0 auto 14px" class="rv" data-r="zoom"><span data-lotus></span></div>
+      <h2 class="t gold rv" data-r="blur">ITINERARIO</h2>
+      <div class="tl rv" data-r="up" id="tl"></div>
+    </div>
+  </section>
+
+  <!-- CONFIRMACIÓN -->
+  <section class="sec dark" id="confirmacion">
+    <div class="sparkles" style="position:absolute;inset:0"></div>
+    <div class="box relative rv" data-r="zoom" style="z-index:2">
+      <h2 class="t gold" style="margin-bottom:22px">CONFIRMAR</h2>
+      <input id="rn" class="in-f" type="text" placeholder="Nombre completo">
+      <select id="ra" class="in-f"><option value="Confirmado">Sí, asistiré</option><option value="No asistirá">No podré asistir</option></select>
+      <button id="btn-rsvp" onclick="confirmar()" class="btn btn-g" style="width:100%">ENVIAR Y NOTIFICAR POR WHATSAPP</button>
+    </div>
+  </section>
+
+  <!-- MURO -->
+  <section class="sec ivory">
+    <h2 class="f-script gold rv" data-r="blur" style="font-size:52px;margin:0 0 24px;font-weight:400;padding:0 .1em">Muro de Deseos</h2>
+    <div class="rv" data-r="up" data-d=".2" style="max-width:560px;margin:0 auto">
+      <textarea id="mm" class="in-f" placeholder="Déjale un mensaje lindo a Dora..." style="height:150px;resize:none;font-style:italic"></textarea>
+      <input id="mn" class="in-f" type="text" placeholder="Tu nombre">
+      <button id="btn-muro" onclick="deseo()" class="btn btn-o">PUBLICAR MENSAJE</button>
+    </div>
+  </section>
+
+  <footer class="dark" style="padding:36px 0;text-align:center;font-family:'Cinzel',serif;font-size:9px;letter-spacing:.5em;color:rgba(198,160,74,.7)">INVYTIA ESSENTIAL EXPERIENCE</footer>
+</main>
+
+<script>
+const URL_SCRIPT='https://script.google.com/macros/s/AKfycbw9gZsphHUZHtwBwhxZQ-orpPNw5RVu0r_DicgJss3VsCMWQU-KVJ-Z6vlKC4utsCzEsA/exec';
+const WA='522225572697';
+const EVENTO=new Date(2027,0,8,16,0,0);
+const audio=document.getElementById('song');
+
+/* Loto negro con filo dorado */
+function lotus(){
+  const P='M100 150C76 124 76 80 100 40C124 80 124 124 100 150Z';
+  const V='M100 148C96 115 96 80 100 52';
+  const L=[[-78,.9],[78,.9],[-52,1],[52,1],[-26,1.05],[26,1.05],[0,1.12]];
+  const ps=L.map(([r,s],i)=>`<g class="petal" style="--r:${r}deg;transition-delay:${i*.12}s"><path d="${P}" transform="translate(100 150) scale(${s}) translate(-100 -150)"/><path class="vein" d="${V}" transform="translate(100 150) scale(${s}) translate(-100 -150)"/></g>`).join('');
+  return `<svg class="lotus" viewBox="0 20 200 150" style="width:100%;display:block">${ps}<ellipse cx="100" cy="156" rx="38" ry="5" fill="none" stroke="#C6A04A" stroke-width="1" opacity=".6"/></svg>`;
+}
+document.querySelectorAll('[data-lotus]').forEach(e=>e.innerHTML=lotus());
+
+/* Brillos y polvo dorado */
+document.querySelectorAll('.sparkles').forEach(c=>{
+  const dust=c.classList.contains('dusty');
+  for(let i=0;i<(dust?26:14);i++){
+    const s=document.createElement('span');
+    const z=dust?Math.random()*5+2:Math.random()*16+8;
+    s.className=dust?'dust':'spk';
+    s.style.cssText=`left:${Math.random()*100}%;--d:${(Math.random()*8).toFixed(1)}s;--t:${(Math.random()*4+(dust?7:2.5)).toFixed(1)}s;--x:${Math.random()*80-40}px;`+(dust?'':`top:${Math.random()*100}%;width:${z}px;height:${z}px;`);
+    c.appendChild(s);
+  }
+});
+
+/* Apertura */
+function abrir(){
+  document.getElementById('bloom').classList.add('open');
+  document.getElementById('btn-abrir').style.display='none';
+  audio.play().catch(()=>{});
+  document.getElementById('music').style.display='block';
+  setTimeout(()=>document.getElementById('flash').classList.add('go'),1800);
+  setTimeout(()=>{
+    const o=document.getElementById('overlay'),m=document.getElementById('main');
+    o.style.opacity='0';
+    m.classList.remove('hidden');
+    setTimeout(()=>{
+      m.classList.add('show');
+      document.body.style.overflowY='auto';
+      document.body.classList.remove('overflow-hidden');
+      observar();
+    },100);
+    setTimeout(()=>o.style.display='none',1400);
+  },2300);
+}
+
+/* Revelado al hacer scroll */
+function observar(){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}
+  }),{threshold:.15});
+  document.querySelectorAll('.rv,.line').forEach(el=>{
+    if(el.dataset.d)el.style.transitionDelay=el.dataset.d+'s';
+    io.observe(el);
+  });
+}
+
+/* Calendario enero 2027 (1 de enero = viernes) */
+(function(){
+  const g=document.getElementById('cal');
+  'DLMMJVS'.split('').forEach(d=>g.innerHTML+=`<span class="cal-h">${d}</span>`);
+  const ini=new Date(2027,0,1).getDay();
+  for(let i=0;i<ini;i++)g.innerHTML+='<span></span>';
+  for(let d=1;d<=31;d++)g.innerHTML+=`<span class="${d===8?'cal-d':''}">${d}</span>`;
+  document.getElementById('addcal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Cumpleaños de Dora')+'&dates=20270108T160000/20270109T000000&ctz=America/Mexico_City&location='+encodeURIComponent('Jardín Las Tertulias')+'&details='+encodeURIComponent('¡Ven a celebrar conmigo!');
+})();
+
+/* Itinerario con iconos */
+(function(){
+  const I={
+    users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    star:'<path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/>',
+    heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
+    glass:'<path d="M8 22h8M12 15v7M7 2h10l-1 7a4 4 0 0 1-8 0z"/>',
+    food:'<path d="M5 2v7c0 1.7 1.3 3 3 3s3-1.3 3-3V2M8 2v20M18 22V2c-2.5 1.5-4 4.5-4 8v4h4"/>',
+    music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+    gift:'<rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>'
+  };
+  const it=[['3:50 PM','users','Recepción de invitados',''],['4:10 PM','star','El momento de Dora','Entrada especial y bienvenida a nuestra festejada.'],['4:15 PM','heart','Palabras de gratitud a la vida','Oración especial para agradecer por su vida, sus bendiciones y los momentos compartidos.'],['4:20 PM','glass','Brindis por Dora','Por su felicidad, sus sueños y los años maravillosos por venir.'],['4:25 PM','food','Inicio del banquete',''],['5:20 PM','music','¡Que comience la celebración!','Apertura de pista y baile.'],['9:50 PM','moon','Cierre de la celebración',''],['10:00 PM','gift','Agradecimiento y despedida','La vida es un regalo, celebremos cada instante.']];
+  document.getElementById('tl').innerHTML=it.map(([h,i,t,p])=>`<div class="ti"><div class="h">${h}</div><div class="ic"><svg viewBox="0 0 24 24">${I[i]}</svg></div><div class="c"><h4>${t}</h4>${p?`<p>${p}</p>`:''}</div></div>`).join('');
+})();
+
+/* Cuenta atrás */
+(function(){
+  const set=(id,v)=>{const e=document.getElementById(id),t=String(v).padStart(2,'0');if(e.innerText!==t){e.innerText=t;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}};
+  function tick(){
+    const d=EVENTO-new Date();
+    if(d<=0){['d','h','m','s'].forEach(i=>set(i,0));return}
+    set('d',Math.floor(d/864e5));set('h',Math.floor(d%864e5/36e5));set('m',Math.floor(d%36e5/6e4));set('s',Math.floor(d%6e4/1e3));
+  }
+  tick();setInterval(tick,1000);
+})();
+
+/* RSVP y muro */
+async function confirmar(){
+  const nombre=document.getElementById('rn').value.trim(),asistencia=document.getElementById('ra').value,b=document.getElementById('btn-rsvp');
+  if(!nombre)return alert('Por favor escribe tu nombre');
+  b.innerText='REGISTRANDO...';
+  try{
+    await fetch(URL_SCRIPT,{method:'POST',mode:'no-cors',body:JSON.stringify({tipo:'confirmacion',nombre,asistencia})});
+    window.open(`https://wa.me/${WA}?text=${encodeURIComponent(`¡Hola! Confirmo mi asistencia al cumpleaños de Dora: ${nombre}. Estado: ${asistencia}`)}`,'_blank');
+    b.innerText='¡REGISTRADO!';
+  }catch(e){alert('Error al conectar');b.innerText='REINTENTAR'}
+}
+async function deseo(){
+  const mensaje=document.getElementById('mm').value.trim(),nombre=document.getElementById('mn').value.trim(),b=document.getElementById('btn-muro');
+  if(!mensaje||!nombre)return alert('Llena ambos campos');
+  b.innerText='PUBLICANDO...';
+  try{
+    await fetch(URL_SCRIPT,{method:'POST',mode:'no-cors',body:JSON.stringify({tipo:'deseo',mensaje,nombre})});
+    alert('¡Mensaje publicado con éxito!');
+    document.getElementById('mm').value='';document.getElementById('mn').value='';
+  }catch(e){alert('Error')}
+  b.innerText='PUBLICAR MENSAJE';
+}
+function toggleMusic(){
+  const t=document.getElementById('mt');
+  if(audio.paused){audio.play();t.innerText='PAUSAR'}else{audio.pause();t.innerText='REANUDAR'}
+}
+</script>
+</body>
+</html>
