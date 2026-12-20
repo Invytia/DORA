@@ -118,6 +118,10 @@ h2.t{font-family:'Cinzel',serif;font-weight:600;font-size:clamp(22px,5vw,32px);l
 .dark .in-f::placeholder{color:rgba(243,232,210,.55)}
 .dark .in-f option{background:var(--loto);color:var(--champagne)}
 
+/* Foto final */
+.photo-wrap{max-width:760px;margin:0 auto;padding:10px;border:1px solid var(--oro);border-radius:26px;background:rgba(198,160,74,.06);box-shadow:0 0 40px rgba(198,160,74,.2),inset 0 0 20px rgba(198,160,74,.1)}
+.photo-wrap img{display:block;width:100%;height:auto;border-radius:18px}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none;filter:none}}
 </style>
 </head>
@@ -183,7 +187,7 @@ h2.t{font-family:'Cinzel',serif;font-weight:600;font-size:clamp(22px,5vw,32px);l
   <section class="sec champ">
     <div class="sparkles" style="position:absolute;inset:0"></div>
     <div class="relative" style="z-index:2">
-      <h2 class="t gold rv" data-r="blur">SÁBADO 8 DE ENERO</h2>
+      <h2 class="t gold rv" data-r="blur">VIERNES 8 DE ENERO</h2>
       <p class="f-title rv" data-r="up" data-d=".2" style="letter-spacing:.3em;margin-top:8px;color:var(--oro-viejo)">2027</p>
       <div class="cal rv" data-r="zoom" data-d=".3">
         <p class="f-title" style="margin:0 0 14px;letter-spacing:.3em;font-size:15px">ENERO 2027</p>
@@ -241,12 +245,23 @@ h2.t{font-family:'Cinzel',serif;font-weight:600;font-size:clamp(22px,5vw,32px);l
     </div>
   </section>
 
+  <!-- FOTO FINAL -->
+  <section class="sec dark">
+    <div class="sparkles" style="position:absolute;inset:0"></div>
+    <div class="relative" style="z-index:2">
+      <div class="photo-wrap rv" data-r="zoom">
+        <img src="assets/1.jpg" alt="Dora" loading="lazy">
+      </div>
+    </div>
+  </section>
+
   <footer class="dark" style="padding:36px 0;text-align:center;font-family:'Cinzel',serif;font-size:9px;letter-spacing:.5em;color:rgba(198,160,74,.7)">INVYTIA ESSENTIAL EXPERIENCE</footer>
 </main>
 
 <script>
 const URL_SCRIPT='https://script.google.com/macros/s/AKfycbw9gZsphHUZHtwBwhxZQ-orpPNw5RVu0r_DicgJss3VsCMWQU-KVJ-Z6vlKC4utsCzEsA/exec';
-const WA='522225572697';
+const WA_CONFIRMACION='522225572697'; // Confirmaciones de asistencia
+const WA_DESEOS='522224372527';       // Mensajes de buenos deseos
 const EVENTO=new Date(2027,0,8,16,0,0);
 const audio=document.getElementById('song');
 
@@ -304,7 +319,7 @@ function observar(){
   });
 }
 
-/* Calendario enero 2027 (1 de enero = viernes) */
+/* Calendario enero 2027 (1 de enero = viernes, 8 de enero = viernes) */
 (function(){
   const g=document.getElementById('cal');
   'DLMMJVS'.split('').forEach(d=>g.innerHTML+=`<span class="cal-h">${d}</span>`);
@@ -347,8 +362,9 @@ async function confirmar(){
   if(!nombre)return alert('Por favor escribe tu nombre');
   b.innerText='REGISTRANDO...';
   try{
+    // Se abre WhatsApp primero para evitar bloqueos de ventana emergente en el celular
+    window.open(`https://wa.me/${WA_CONFIRMACION}?text=${encodeURIComponent(`¡Hola! Confirmo mi asistencia al cumpleaños de Dora: ${nombre}. Estado: ${asistencia}`)}`,'_blank');
     await fetch(URL_SCRIPT,{method:'POST',mode:'no-cors',body:JSON.stringify({tipo:'confirmacion',nombre,asistencia})});
-    window.open(`https://wa.me/${WA}?text=${encodeURIComponent(`¡Hola! Confirmo mi asistencia al cumpleaños de Dora: ${nombre}. Estado: ${asistencia}`)}`,'_blank');
     b.innerText='¡REGISTRADO!';
   }catch(e){alert('Error al conectar');b.innerText='REINTENTAR'}
 }
@@ -357,8 +373,9 @@ async function deseo(){
   if(!mensaje||!nombre)return alert('Llena ambos campos');
   b.innerText='PUBLICANDO...';
   try{
+    // Los buenos deseos llegan por WhatsApp a otro número
+    window.open(`https://wa.me/${WA_DESEOS}?text=${encodeURIComponent(`💌 Mensaje para Dora de ${nombre}:\n\n${mensaje}`)}`,'_blank');
     await fetch(URL_SCRIPT,{method:'POST',mode:'no-cors',body:JSON.stringify({tipo:'deseo',mensaje,nombre})});
-    alert('¡Mensaje publicado con éxito!');
     document.getElementById('mm').value='';document.getElementById('mn').value='';
   }catch(e){alert('Error')}
   b.innerText='PUBLICAR MENSAJE';
